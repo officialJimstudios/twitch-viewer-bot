@@ -1,0 +1,27 @@
+name: VOD Views
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # every 6 hours
+  workflow_dispatch: {}      # manual "Run workflow" button
+permissions:
+  contents: read
+jobs:
+  views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Cache state
+        uses: actions/cache@v4
+        with:
+          path: vod-state.json
+          key: vod-state-v1
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Run views for 5.5 hours
+        env: { VOD_CLOUD_HOURS: '5.5', VOD_BROWSERS: '2', VOD_PER_BROWSER: '3' }
+        run: node vod.js --cloud crowloh
+      - name: Save state
+        run: echo "state saved via actions/cache (key vod-state-v1)"
